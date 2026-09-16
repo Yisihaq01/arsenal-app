@@ -54,3 +54,25 @@ export interface Match {
   };
   events?: MatchEvent[];
 }
+
+export interface TableRow {
+  position: number;
+  team: Team;
+  played: number;
+  won: number;
+  draw: number;
+  lost: number;
+  gf: number;
+  ga: number;
+  gd: number;
+  points: number;
+  form: ("W" | "D" | "L")[];
+}
+
+export interface Player {
+  id: number;
+  name: string;
+  position: "GK" | "DEF" | "MID" | "FWD";
+  shirtNumber?: number;
+  status?: "AVAILABLE" | "INJURED" | "SUSPENDED";
+}
