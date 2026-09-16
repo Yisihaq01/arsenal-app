@@ -1,7 +1,9 @@
 import { MatchHero } from "@/components/match/match-hero";
-import { MOCK_MATCH } from "@/lib/mock-data";
+import { getNextMatch } from "@/lib/api/football-data";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const match = await getNextMatch();
+
   return (
     <section className="space-y-6">
       <div>
@@ -14,7 +16,15 @@ export default function HomePage() {
         </h1>
       </div>
 
-      <MatchHero match={MOCK_MATCH} />
+      {match ? (
+        <MatchHero match={match} />
+      ) : (
+        <div className="rounded-2xl border border-white/10 bg-zinc-950 p-8 text-center">
+          <p className="text-white/60">
+            No upcoming Arsenal fixture was found.
+          </p>
+        </div>
+      )}
     </section>
   );
 }
