@@ -94,13 +94,15 @@ import type {
         "FOOTBALL_DATA_TOKEN is missing. Add it to your .env.local file."
       );
     }
-  
     const response = await fetch(`${API_BASE_URL}${path}`, {
-      headers: {
-        "X-Auth-Token": token,
-      },
-    });
-  
+        headers: {
+          "X-Auth-Token": token,
+        },
+        next: {
+          revalidate: 300,
+        },
+      });
+      
     if (!response.ok) {
       throw new Error(
         `football-data.org request failed: ${response.status} ${response.statusText}`
@@ -162,7 +164,7 @@ import type {
       case "EL":
         return "EL";
   
-      case "ELC":
+      case "FLC":
         return "EFL";
   
       default:

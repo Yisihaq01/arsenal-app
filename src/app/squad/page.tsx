@@ -1,7 +1,9 @@
 import { PlayerCard } from "@/components/squad/player-card";
-import { MOCK_SQUAD } from "@/lib/mock-data";
+import { getSquad } from "@/lib/api/football-data";
 
-export default function SquadPage() {
+export default async function SquadPage() {
+  const squad = await getSquad();
+
   return (
     <section className="space-y-6">
       <div>
@@ -14,15 +16,23 @@ export default function SquadPage() {
         </h1>
 
         <p className="mt-2 text-sm text-white/50">
-          First-team players and current availability.
+          First-team players.
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {MOCK_SQUAD.map((player) => (
-          <PlayerCard key={player.id} player={player} />
-        ))}
-      </div>
+      {squad.length > 0 ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {squad.map((player) => (
+            <PlayerCard key={player.id} player={player} />
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-2xl border border-white/10 bg-zinc-950 p-8 text-center">
+          <p className="text-white/60">
+            No squad data was found.
+          </p>
+        </div>
+      )}
     </section>
   );
 }

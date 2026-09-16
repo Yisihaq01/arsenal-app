@@ -1,7 +1,9 @@
 import { MatchCard } from "@/components/match/match-card";
-import { MOCK_FIXTURES } from "@/lib/mock-data";
+import { getUpcomingFixtures } from "@/lib/api/football-data";
 
-export default function FixturesPage() {
+export default async function FixturesPage() {
+  const fixtures = await getUpcomingFixtures();
+
   return (
     <section className="space-y-6">
       <div>
@@ -18,11 +20,19 @@ export default function FixturesPage() {
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        {MOCK_FIXTURES.map((match) => (
-          <MatchCard key={match.id} match={match} />
-        ))}
-      </div>
+      {fixtures.length > 0 ? (
+        <div className="grid gap-4 md:grid-cols-2">
+          {fixtures.map((match) => (
+            <MatchCard key={match.id} match={match} />
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-2xl border border-white/10 bg-zinc-950 p-8 text-center">
+          <p className="text-white/60">
+            No upcoming Arsenal fixtures were found.
+          </p>
+        </div>
+      )}
     </section>
   );
 }

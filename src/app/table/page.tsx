@@ -8,9 +8,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { MOCK_TABLE } from "@/lib/mock-data";
+import { getTable } from "@/lib/api/football-data";
 
-export default function TablePage() {
+export default async function TablePage() {
+  const table = await getTable();
   return (
     <section className="space-y-6">
       <div>
@@ -54,7 +55,7 @@ export default function TablePage() {
           </TableHeader>
 
           <TableBody>
-            {MOCK_TABLE.map((row) => {
+            {table.map((row) => {
               const isArsenal = row.team.tla === "ARS";
 
               return (

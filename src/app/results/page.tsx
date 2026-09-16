@@ -1,7 +1,9 @@
 import { MatchCard } from "@/components/match/match-card";
-import { MOCK_RESULTS } from "@/lib/mock-data";
+import { getRecentResults } from "@/lib/api/football-data";
 
-export default function ResultsPage() {
+export default async function ResultsPage() {
+  const results = await getRecentResults();
+
   return (
     <section className="space-y-6">
       <div>
@@ -18,11 +20,19 @@ export default function ResultsPage() {
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        {MOCK_RESULTS.map((match) => (
-          <MatchCard key={match.id} match={match} />
-        ))}
-      </div>
+      {results.length > 0 ? (
+        <div className="grid gap-4 md:grid-cols-2">
+          {results.map((match) => (
+            <MatchCard key={match.id} match={match} />
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-2xl border border-white/10 bg-zinc-950 p-8 text-center">
+          <p className="text-white/60">
+            No recent Arsenal results were found.
+          </p>
+        </div>
+      )}
     </section>
   );
 }

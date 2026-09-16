@@ -1,9 +1,9 @@
-import { MatchHero } from "@/components/match/match-hero";
-import { getNextMatch } from "@/lib/api/football-data";
+import { Suspense } from "react";
 
-export default async function HomePage() {
-  const match = await getNextMatch();
+import { MatchHeroSkeleton } from "@/components/match/match-hero-skeleton";
+import { NextMatchSection } from "@/components/match/next-match-section";
 
+export default function HomePage() {
   return (
     <section className="space-y-6">
       <div>
@@ -16,15 +16,9 @@ export default async function HomePage() {
         </h1>
       </div>
 
-      {match ? (
-        <MatchHero match={match} />
-      ) : (
-        <div className="rounded-2xl border border-white/10 bg-zinc-950 p-8 text-center">
-          <p className="text-white/60">
-            No upcoming Arsenal fixture was found.
-          </p>
-        </div>
-      )}
+      <Suspense fallback={<MatchHeroSkeleton />}>
+        <NextMatchSection />
+      </Suspense>
     </section>
   );
 }
