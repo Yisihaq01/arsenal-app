@@ -1,38 +1,34 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist } from "next/font/google";
 
+import { ServiceWorkerRegister } from "@/components/service-worker-register";
 import { SiteNav } from "@/components/site-nav";
 
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const geist = Geist({
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: {
-    default: "Arsenal",
-    template: "%s | Arsenal",
-  },
-  description: "Fixtures, live scores, table, and squad",
+  title: "Arsenal",
+  description:
+    "Arsenal fixtures, live scores, results, table, squad, and match updates.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
-    >
-      <body className="min-h-full bg-black text-white">
+    <html lang="en">
+      <body
+        className={`${geist.className} min-h-screen bg-black text-white antialiased`}
+      >
+        <ServiceWorkerRegister />
+
         <SiteNav />
 
-        <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
           {children}
         </main>
       </body>
