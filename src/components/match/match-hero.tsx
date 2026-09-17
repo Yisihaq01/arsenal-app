@@ -22,6 +22,13 @@ export function MatchHero({
     return <ResultHero match={match} />;
   }
 
+  if (
+    match.status === "POSTPONED" ||
+    match.status === "CANCELED"
+  ) {
+    return <UnavailableHero match={match} />;
+  }
+
   return <UpcomingHero match={match} />;
 }
 
@@ -47,9 +54,7 @@ function UpcomingHero({
       </div>
 
       <div className="mt-8 grid grid-cols-[1fr_auto_1fr] items-center gap-4 sm:gap-8">
-        <TeamBlock
-          team={match.home}
-        />
+        <TeamBlock team={match.home} />
 
         <div className="text-center">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-white/40">
@@ -57,15 +62,11 @@ function UpcomingHero({
           </p>
         </div>
 
-        <TeamBlock
-          team={match.away}
-        />
+        <TeamBlock team={match.away} />
       </div>
 
       <Countdown
-        utcKickoff={
-          match.utcKickoff
-        }
+        utcKickoff={match.utcKickoff}
       />
 
       {match.venue ? (
@@ -112,29 +113,28 @@ function LiveHero({
       </div>
 
       <div className="mt-8 grid grid-cols-[1fr_auto_1fr] items-center gap-4 sm:gap-8">
-        <TeamBlock
-          team={match.home}
-        />
+        <TeamBlock team={match.home} />
 
         <div className="text-center">
           <div className="text-3xl font-bold tabular-nums sm:text-5xl">
-            {match.score.home ??
-              0}
+            {match.score.home ?? 0}
+
             <span className="mx-2 text-white/30">
               -
             </span>
-            {match.score.away ??
-              0}
+
+            {match.score.away ?? 0}
           </div>
 
           <p className="mt-2 text-xs font-medium uppercase tracking-[0.2em] text-red-400">
-            Live
+            {match.status ===
+            "PAUSED"
+              ? "Half Time"
+              : "Live"}
           </p>
         </div>
 
-        <TeamBlock
-          team={match.away}
-        />
+        <TeamBlock team={match.away} />
       </div>
 
       {match.venue ? (
@@ -166,23 +166,20 @@ function ResultHero({
       </div>
 
       <div className="mt-8 grid grid-cols-[1fr_auto_1fr] items-center gap-4 sm:gap-8">
-        <TeamBlock
-          team={match.home}
-        />
+        <TeamBlock team={match.home} />
 
         <div className="text-center">
           <div className="text-3xl font-bold tabular-nums sm:text-5xl">
-            {match.score.home ??
-              0}
+            {match.score.home ?? 0}
+
             <span className="mx-2 text-white/30">
               -
             </span>
-            {match.score.away ??
-              0}
+
+            {match.score.away ?? 0}
           </div>
 
-          {match.score
-            .halfTime ? (
+          {match.score.halfTime ? (
             <p className="mt-2 text-xs text-white/40">
               HT{" "}
               {
@@ -198,13 +195,65 @@ function ResultHero({
           ) : null}
         </div>
 
-        <TeamBlock
-          team={match.away}
-        />
+        <TeamBlock team={match.away} />
       </div>
 
       <div className="mt-6 text-center">
         <p className="text-sm text-white/50">
+          {formatKickoff(
+            match.utcKickoff
+          )}
+        </p>
+
+        {match.venue ? (
+          <p className="mt-1 text-sm text-white/40">
+            {match.venue}
+          </p>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+function UnavailableHero({
+  match,
+}: {
+  match: Match;
+}) {
+  const statusLabel =
+    match.status === "POSTPONED"
+      ? "Postponed"
+      : "Canceled";
+
+  return (
+    <section className="rounded-2xl border border-amber-500/20 bg-zinc-950 p-6 sm:p-8">
+      <div className="text-center">
+        <p className="text-sm font-medium uppercase tracking-[0.2em] text-white/40">
+          {competitionName(
+            match.competition
+          )}
+        </p>
+
+        <p className="mt-3 text-sm font-bold uppercase tracking-[0.2em] text-amber-400">
+          {statusLabel}
+        </p>
+      </div>
+
+      <div className="mt-8 grid grid-cols-[1fr_auto_1fr] items-center gap-4 sm:gap-8">
+        <TeamBlock team={match.home} />
+
+        <div className="text-center">
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-white/40">
+            VS
+          </p>
+        </div>
+
+        <TeamBlock team={match.away} />
+      </div>
+
+      <div className="mt-6 text-center">
+        <p className="text-sm text-white/50">
+          Original kickoff:{" "}
           {formatKickoff(
             match.utcKickoff
           )}
@@ -258,15 +307,12 @@ function formatKickoff(
       timeStyle: "short",
     }
   ).format(
-    new Date(
-      utcKickoff
-    )
+    new Date(utcKickoff)
   );
 }
 
 function competitionName(
-  competition:
-    Match["competition"]
+  competition: Match["competition"]
 ): string {
   switch (competition) {
     case "PL":
