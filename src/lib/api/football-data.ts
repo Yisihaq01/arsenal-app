@@ -1,4 +1,10 @@
-import type {
+import {
+    CACHE_TAGS,
+    getRevalidateSeconds,
+    matchCacheTag,
+  } from "@/lib/cache";
+  
+  import type {
     Competition,
     Match,
     MatchStatus,
@@ -9,7 +15,9 @@ import type {
   
   const API_BASE_URL = "https://api.football-data.org/v4";
   
-  const ARSENAL_TEAM_ID = Number(process.env.ARSENAL_TEAM_ID ?? 57);
+  const ARSENAL_TEAM_ID = Number(
+    process.env.ARSENAL_TEAM_ID ?? 57
+  );
   
   type ApiTeam = {
     id: number;
@@ -86,23 +94,35 @@ import type {
     squad: ApiSquadPlayer[];
   };
   
-  async function footballFetch<T>(path: string): Promise<T> {
-    const token = process.env.FOOTBALL_DATA_TOKEN;
+  async function footballFetch<T>(
+    path: string,
+    isLive = false,
+    tags: string[] = []
+  ): Promise<T> {
+    const token =
+      process.env.FOOTBALL_DATA_TOKEN;
   
     if (!token) {
       throw new Error(
         "FOOTBALL_DATA_TOKEN is missing. Add it to your .env.local file."
       );
     }
-    const response = await fetch(`${API_BASE_URL}${path}`, {
+  
+    const response = await fetch(
+      `${API_BASE_URL}${path}`,
+      {
         headers: {
           "X-Auth-Token": token,
         },
+  
         next: {
-          revalidate: 300,
+          revalidate:
+            getRevalidateSeconds(isLive),
+          tags,
         },
-      });
-      
+      }
+    );
+  
     if (!response.ok) {
       throw new Error(
         `football-data.org request failed: ${response.status} ${response.statusText}`
@@ -112,7 +132,9 @@ import type {
     return response.json() as Promise<T>;
   }
   
-  function mapTeam(team: ApiTeam): Team {
+  function mapTeam(
+    team: ApiTeam
+  ): Team {
     return {
       id: team.id,
       name: team.name,
@@ -122,7 +144,9 @@ import type {
     };
   }
   
-  function mapStatus(status: string): MatchStatus {
+  function mapStatus(
+    status: string
+  ): MatchStatus {
     switch (status) {
       case "LIVE":
         return "LIVE";
@@ -150,7 +174,9 @@ import type {
     }
   }
   
-  function mapCompetition(code: string): Competition | null {
+  function mapCompetition(
+    code: string
+  ): Competition | null {
     switch (code) {
       case "PL":
         return "PL";
@@ -172,36 +198,71 @@ import type {
     }
   }
   
-  function mapMatch(match: ApiMatch): Match | null {
-    const competition = mapCompetition(match.competition.code);
+  function mapMatch(
+    match: ApiMatch
+  ): Match | null {
+    const competition =
+      mapCompetition(
+        match.competition.code
+      );
   
     if (!competition) {
       return null;
     }
   
-    const halfTimeHome = match.score.halfTime.home;
-    const halfTimeAway = match.score.halfTime.away;
+    const halfTimeHome =
+      match.score.halfTime.home;
+  
+    const halfTimeAway =
+      match.score.halfTime.away;
   
     return {
       id: match.id,
-      competition,
-      utcKickoff: match.utcDate,
-      status: mapStatus(match.status),
-      minute: match.minute ?? undefined,
-      venue: match.venue ?? undefined,
   
-      home: mapTeam(match.homeTeam),
-      away: mapTeam(match.awayTeam),
+      competition,
+  
+      utcKickoff:
+        match.utcDate,
+  
+      status:
+        mapStatus(
+          match.status
+        ),
+  
+      minute:
+        match.minute ??
+        undefined,
+  
+      venue:
+        match.venue ??
+        undefined,
+  
+      home:
+        mapTeam(
+          match.homeTeam
+        ),
+  
+      away:
+        mapTeam(
+          match.awayTeam
+        ),
   
       score: {
-        home: match.score.fullTime.home,
-        away: match.score.fullTime.away,
+        home:
+          match.score.fullTime.home,
   
-        ...(halfTimeHome !== null && halfTimeAway !== null
+        away:
+          match.score.fullTime.away,
+  
+        ...(halfTimeHome !== null &&
+        halfTimeAway !== null
           ? {
               halfTime: {
-                home: halfTimeHome,
-                away: halfTimeAway,
+                home:
+                  halfTimeHome,
+  
+                away:
+                  halfTimeAway,
               },
             }
           : {}),
@@ -209,96 +270,186 @@ import type {
     };
   }
   
-  function mapMatches(matches: ApiMatch[]): Match[] {
+  function mapMatches(
+    matches: ApiMatch[]
+  ): Match[] {
     return matches
       .map(mapMatch)
-      .filter((match): match is Match => match !== null);
+      .filter(
+        (
+          match
+        ): match is Match =>
+          match !== null
+      );
   }
   
-  export async function getUpcomingFixtures(): Promise<Match[]> {
-    const data = await footballFetch<ApiMatchesResponse>(
-      `/teams/${ARSENAL_TEAM_ID}/matches?status=SCHEDULED`
-    );
+  export async function getUpcomingFixtures(): Promise<
+    Match[]
+  > {
+    const data =
+      await footballFetch<ApiMatchesResponse>(
+        `/teams/${ARSENAL_TEAM_ID}/matches?status=SCHEDULED`,
+        false,
+        [CACHE_TAGS.fixtures]
+      );
   
-    return mapMatches(data.matches)
+    return mapMatches(
+      data.matches
+    )
       .sort(
         (a, b) =>
-          new Date(a.utcKickoff).getTime() -
-          new Date(b.utcKickoff).getTime()
+          new Date(
+            a.utcKickoff
+          ).getTime() -
+          new Date(
+            b.utcKickoff
+          ).getTime()
       )
       .slice(0, 10);
   }
   
-  export async function getNextMatch(): Promise<Match | null> {
-    const fixtures = await getUpcomingFixtures();
+  export async function getNextMatch(): Promise<
+    Match | null
+  > {
+    const fixtures =
+      await getUpcomingFixtures();
   
     return fixtures[0] ?? null;
   }
   
-  export async function getRecentResults(): Promise<Match[]> {
-    const data = await footballFetch<ApiMatchesResponse>(
-      `/teams/${ARSENAL_TEAM_ID}/matches?status=FINISHED`
-    );
+  export async function getRecentResults(): Promise<
+    Match[]
+  > {
+    const data =
+      await footballFetch<ApiMatchesResponse>(
+        `/teams/${ARSENAL_TEAM_ID}/matches?status=FINISHED`,
+        false,
+        [CACHE_TAGS.results]
+      );
   
-    return mapMatches(data.matches)
+    return mapMatches(
+      data.matches
+    )
       .sort(
         (a, b) =>
-          new Date(b.utcKickoff).getTime() -
-          new Date(a.utcKickoff).getTime()
+          new Date(
+            b.utcKickoff
+          ).getTime() -
+          new Date(
+            a.utcKickoff
+          ).getTime()
       )
       .slice(0, 10);
   }
   
-  export async function getTable(): Promise<TableRow[]> {
-    const data = await footballFetch<ApiStandingsResponse>(
-      "/competitions/PL/standings"
-    );
+  export async function getTable(): Promise<
+    TableRow[]
+  > {
+    const data =
+      await footballFetch<ApiStandingsResponse>(
+        "/competitions/PL/standings",
+        false,
+        [CACHE_TAGS.table]
+      );
   
-    const totalStandings = data.standings.find(
-      (standing) => standing.type === "TOTAL"
-    );
+    const totalStandings =
+      data.standings.find(
+        (standing) =>
+          standing.type ===
+          "TOTAL"
+      );
   
     if (!totalStandings) {
       return [];
     }
   
-    return totalStandings.table.map((row) => ({
-      position: row.position,
-      team: mapTeam(row.team),
-      played: row.playedGames,
-      won: row.won,
-      draw: row.draw,
-      lost: row.lost,
-      gf: row.goalsFor,
-      ga: row.goalsAgainst,
-      gd: row.goalDifference,
-      points: row.points,
+    return totalStandings.table.map(
+      (row) => ({
+        position:
+          row.position,
   
-      form: row.form
-        ? row.form
-            .split(",")
-            .filter(
-              (result): result is "W" | "D" | "L" =>
-                result === "W" ||
-                result === "D" ||
-                result === "L"
-            )
-        : [],
-    }));
+        team:
+          mapTeam(
+            row.team
+          ),
+  
+        played:
+          row.playedGames,
+  
+        won:
+          row.won,
+  
+        draw:
+          row.draw,
+  
+        lost:
+          row.lost,
+  
+        gf:
+          row.goalsFor,
+  
+        ga:
+          row.goalsAgainst,
+  
+        gd:
+          row.goalDifference,
+  
+        points:
+          row.points,
+  
+        form: row.form
+          ? row.form
+              .split(",")
+              .filter(
+                (
+                  result
+                ): result is
+                  | "W"
+                  | "D"
+                  | "L" =>
+                  result ===
+                    "W" ||
+                  result ===
+                    "D" ||
+                  result ===
+                    "L"
+              )
+          : [],
+      })
+    );
   }
   
-  export async function getSquad(): Promise<Player[]> {
-    const data = await footballFetch<ApiTeamResponse>(
-      `/teams/${ARSENAL_TEAM_ID}`
-    );
+  export async function getSquad(): Promise<
+    Player[]
+  > {
+    const data =
+      await footballFetch<ApiTeamResponse>(
+        `/teams/${ARSENAL_TEAM_ID}`,
+        false,
+        [CACHE_TAGS.squad]
+      );
   
-    return data.squad.map((player) => ({
-      id: player.id,
-      name: player.name,
-      position: mapPlayerPosition(player.position),
-      shirtNumber: player.shirtNumber ?? undefined,
-      status: "AVAILABLE",
-    }));
+    return data.squad.map(
+      (player) => ({
+        id:
+          player.id,
+  
+        name:
+          player.name,
+  
+        position:
+          mapPlayerPosition(
+            player.position
+          ),
+  
+        shirtNumber:
+          player.shirtNumber ??
+          undefined,
+  
+        status:
+          "AVAILABLE",
+      })
+    );
   }
   
   function mapPlayerPosition(
@@ -325,12 +476,17 @@ import type {
         return "MID";
     }
   }
+  
   export async function getMatchById(
-    matchId: number
+    matchId: number,
+    isLive = false
   ): Promise<Match | null> {
-    const data = await footballFetch<ApiMatch>(
-      `/matches/${matchId}`
-    );
+    const data =
+      await footballFetch<ApiMatch>(
+        `/matches/${matchId}`,
+        isLive,
+        [matchCacheTag(matchId)]
+      );
   
     return mapMatch(data);
   }

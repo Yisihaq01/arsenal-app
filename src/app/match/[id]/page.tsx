@@ -6,6 +6,7 @@ import {
   getSportsDbMatchDetails,
   mapSportsDbTimelineToMatchEvents,
 } from "@/lib/api/thesportsdb";
+import { shouldUseLiveCache } from "@/lib/cache";
 
 type MatchPageProps = {
   params: Promise<{
@@ -24,24 +25,33 @@ export default async function MatchPage({
     notFound();
   }
 
-  const match = await getMatchById(matchId);
+  const match =
+    await getMatchById(matchId);
 
   if (!match) {
     notFound();
   }
 
+  const useLiveCache =
+    shouldUseLiveCache(
+      match.status,
+      match.utcKickoff
+    );
+
   const sportsDbDetails =
     await getSportsDbMatchDetails(
       match.home.name,
       match.away.name,
-      match.utcKickoff
+      match.utcKickoff,
+      useLiveCache
     );
 
-  const events = sportsDbDetails
-    ? mapSportsDbTimelineToMatchEvents(
-        sportsDbDetails.timeline
-      )
-    : [];
+  const events =
+    sportsDbDetails
+      ? mapSportsDbTimelineToMatchEvents(
+          sportsDbDetails.timeline
+        )
+      : [];
 
   const homeStartingXI =
     sportsDbDetails?.lineup.filter(
@@ -97,36 +107,44 @@ export default async function MatchPage({
 
           {events.length > 0 ? (
             <div className="mt-6 space-y-3">
-              {events.map((event, index) => (
-                <div
-                  key={`${event.minute}-${event.player}-${index}`}
-                  className="flex items-start gap-4 rounded-xl border border-white/10 bg-black/30 p-4"
-                >
-                  <div className="min-w-12 text-sm font-bold text-white/50">
-                    {event.minute}&apos;
+              {events.map(
+                (event, index) => (
+                  <div
+                    key={`${event.minute}-${event.player}-${index}`}
+                    className="flex items-start gap-4 rounded-xl border border-white/10 bg-black/30 p-4"
+                  >
+                    <div className="min-w-12 text-sm font-bold text-white/50">
+                      {event.minute}
+                      &apos;
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold">
+                        {event.player}
+                      </p>
+
+                      <p className="mt-1 text-sm text-white/50">
+                        {formatEventType(
+                          event.type
+                        )}
+
+                        {event.assist
+                          ? ` • Assist: ${event.assist}`
+                          : ""}
+                      </p>
+
+                      <p className="mt-1 text-xs uppercase tracking-wider text-white/30">
+                        {event.team ===
+                        "HOME"
+                          ? match.home
+                              .shortName
+                          : match.away
+                              .shortName}
+                      </p>
+                    </div>
                   </div>
-
-                  <div className="min-w-0 flex-1">
-                    <p className="font-semibold">
-                      {event.player}
-                    </p>
-
-                    <p className="mt-1 text-sm text-white/50">
-                      {formatEventType(event.type)}
-
-                      {event.assist
-                        ? ` • Assist: ${event.assist}`
-                        : ""}
-                    </p>
-
-                    <p className="mt-1 text-xs uppercase tracking-wider text-white/30">
-                      {event.team === "HOME"
-                        ? match.home.shortName
-                        : match.away.shortName}
-                    </p>
-                  </div>
-                </div>
-              ))}
+                )
+              )}
             </div>
           ) : (
             <div className="mt-6 rounded-xl border border-white/10 bg-black/30 p-6 text-center">
@@ -145,12 +163,16 @@ export default async function MatchPage({
           <div className="mt-6 space-y-4 text-sm">
             <InfoRow
               label="Home"
-              value={match.home.name}
+              value={
+                match.home.name
+              }
             />
 
             <InfoRow
               label="Away"
-              value={match.away.name}
+              value={
+                match.away.name
+              }
             />
 
             <InfoRow
@@ -163,7 +185,9 @@ export default async function MatchPage({
             <InfoRow
               label="Venue"
               value={
-                sportsDbDetails?.event.strVenue ||
+                sportsDbDetails
+                  ?.event
+                  .strVenue ||
                 match.venue ||
                 "Not available"
               }
@@ -182,6 +206,15 @@ export default async function MatchPage({
                 match.status
               )}
             />
+
+            <InfoRow
+              label="Cache Mode"
+              value={
+                useLiveCache
+                  ? "Fast — 15 seconds"
+                  : "Normal — 5 minutes"
+              }
+            />
           </div>
         </section>
       </div>
@@ -197,19 +230,35 @@ export default async function MatchPage({
           </p>
         </div>
 
-        {homeStartingXI.length > 0 ||
-        awayStartingXI.length > 0 ? (
+        {homeStartingXI.length >
+          0 ||
+        awayStartingXI.length >
+          0 ? (
           <div className="mt-6 grid gap-8 lg:grid-cols-2">
             <TeamLineup
-              teamName={match.home.shortName}
-              starters={homeStartingXI}
-              substitutes={homeSubstitutes}
+              teamName={
+                match.home
+                  .shortName
+              }
+              starters={
+                homeStartingXI
+              }
+              substitutes={
+                homeSubstitutes
+              }
             />
 
             <TeamLineup
-              teamName={match.away.shortName}
-              starters={awayStartingXI}
-              substitutes={awaySubstitutes}
+              teamName={
+                match.away
+                  .shortName
+              }
+              starters={
+                awayStartingXI
+              }
+              substitutes={
+                awaySubstitutes
+              }
             />
           </div>
         ) : (
@@ -222,7 +271,8 @@ export default async function MatchPage({
       </section>
 
       {sportsDbDetails?.stats &&
-      sportsDbDetails.stats.length > 0 ? (
+      sportsDbDetails.stats
+        .length > 0 ? (
         <section className="rounded-2xl border border-white/10 bg-zinc-950 p-6">
           <h2 className="text-xl font-bold">
             Match Statistics
@@ -232,11 +282,14 @@ export default async function MatchPage({
             {sportsDbDetails.stats.map(
               (stat) => (
                 <div
-                  key={stat.idStatistic}
+                  key={
+                    stat.idStatistic
+                  }
                   className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 rounded-xl border border-white/10 bg-black/30 p-4"
                 >
                   <p className="text-right font-semibold">
-                    {stat.intHome ?? "-"}
+                    {stat.intHome ??
+                      "-"}
                   </p>
 
                   <p className="text-center text-sm text-white/50">
@@ -244,7 +297,8 @@ export default async function MatchPage({
                   </p>
 
                   <p className="font-semibold">
-                    {stat.intAway ?? "-"}
+                    {stat.intAway ??
+                      "-"}
                   </p>
                 </div>
               )
@@ -262,15 +316,23 @@ type TeamLineupProps = {
   starters: {
     idLineup: string;
     strPlayer: string;
-    strPosition: string | null;
-    intSquadNumber: string | null;
+    strPosition:
+      | string
+      | null;
+    intSquadNumber:
+      | string
+      | null;
   }[];
 
   substitutes: {
     idLineup: string;
     strPlayer: string;
-    strPosition: string | null;
-    intSquadNumber: string | null;
+    strPosition:
+      | string
+      | null;
+    intSquadNumber:
+      | string
+      | null;
   }[];
 };
 
@@ -291,36 +353,53 @@ function TeamLineup({
         </p>
 
         <div className="mt-3 space-y-2">
-          {starters.map((player) => (
-            <LineupPlayer
-              key={player.idLineup}
-              number={player.intSquadNumber}
-              name={player.strPlayer}
-              position={player.strPosition}
-            />
-          ))}
+          {starters.map(
+            (player) => (
+              <LineupPlayer
+                key={
+                  player.idLineup
+                }
+                number={
+                  player.intSquadNumber
+                }
+                name={
+                  player.strPlayer
+                }
+                position={
+                  player.strPosition
+                }
+              />
+            )
+          )}
         </div>
       </div>
 
-      {substitutes.length > 0 ? (
+      {substitutes.length >
+      0 ? (
         <div className="mt-6">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-white/40">
             Substitutes
           </p>
 
           <div className="mt-3 space-y-2">
-            {substitutes.map((player) => (
-              <LineupPlayer
-                key={player.idLineup}
-                number={
-                  player.intSquadNumber
-                }
-                name={player.strPlayer}
-                position={
-                  player.strPosition
-                }
-              />
-            ))}
+            {substitutes.map(
+              (player) => (
+                <LineupPlayer
+                  key={
+                    player.idLineup
+                  }
+                  number={
+                    player.intSquadNumber
+                  }
+                  name={
+                    player.strPlayer
+                  }
+                  position={
+                    player.strPosition
+                  }
+                />
+              )
+            )}
           </div>
         </div>
       ) : null}
@@ -329,9 +408,13 @@ function TeamLineup({
 }
 
 type LineupPlayerProps = {
-  number: string | null;
+  number:
+    | string
+    | null;
   name: string;
-  position: string | null;
+  position:
+    | string
+    | null;
 };
 
 function LineupPlayer({
@@ -417,7 +500,11 @@ function formatKickoff(
       dateStyle: "full",
       timeStyle: "short",
     }
-  ).format(new Date(utcKickoff));
+  ).format(
+    new Date(
+      utcKickoff
+    )
+  );
 }
 
 function competitionName(
