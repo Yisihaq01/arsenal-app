@@ -1,12 +1,15 @@
 import Image from "next/image";
 
+import { Countdown } from "@/components/countdown";
 import type { Match } from "@/lib/types";
 
 type MatchHeroProps = {
   match: Match;
 };
 
-export function MatchHero({ match }: MatchHeroProps) {
+export function MatchHero({
+  match,
+}: MatchHeroProps) {
   if (
     match.status === "LIVE" ||
     match.status === "IN_PLAY" ||
@@ -22,135 +25,263 @@ export function MatchHero({ match }: MatchHeroProps) {
   return <UpcomingHero match={match} />;
 }
 
-function UpcomingHero({ match }: MatchHeroProps) {
+function UpcomingHero({
+  match,
+}: {
+  match: Match;
+}) {
   return (
-    <section className="overflow-hidden rounded-3xl border border-white/10 bg-zinc-950">
-      <div className="border-b border-white/10 bg-white/[0.03] px-6 py-4">
-        <p className="text-sm font-medium uppercase tracking-[0.2em] text-white/50">
-          Next Match
+    <section className="rounded-2xl border border-white/10 bg-zinc-950 p-6 sm:p-8">
+      <div className="text-center">
+        <p className="text-sm font-medium uppercase tracking-[0.2em] text-white/40">
+          {competitionName(
+            match.competition
+          )}
+        </p>
+
+        <p className="mt-2 text-sm text-white/60">
+          {formatKickoff(
+            match.utcKickoff
+          )}
         </p>
       </div>
 
-      <div className="px-6 py-10 sm:px-10">
-        <div className="mb-8 text-center">
-          <p className="text-sm font-semibold text-white/60">
-            Premier League
-          </p>
+      <div className="mt-8 grid grid-cols-[1fr_auto_1fr] items-center gap-4 sm:gap-8">
+        <TeamBlock
+          team={match.home}
+        />
 
-          <p className="mt-1 text-sm text-white/40">
-            {formatKickoff(match.utcKickoff)}
+        <div className="text-center">
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-white/40">
+            VS
           </p>
         </div>
 
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 sm:gap-8">
-          <TeamBlock team={match.home} />
+        <TeamBlock
+          team={match.away}
+        />
+      </div>
 
-          <div className="text-center">
-            <span className="text-sm font-semibold uppercase tracking-widest text-white/30">
-              VS
+      <Countdown
+        utcKickoff={
+          match.utcKickoff
+        }
+      />
+
+      {match.venue ? (
+        <p className="mt-5 text-center text-sm text-white/40">
+          {match.venue}
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
+function LiveHero({
+  match,
+}: {
+  match: Match;
+}) {
+  return (
+    <section className="rounded-2xl border border-red-500/30 bg-zinc-950 p-6 sm:p-8">
+      <div className="text-center">
+        <p className="text-sm font-medium uppercase tracking-[0.2em] text-white/40">
+          {competitionName(
+            match.competition
+          )}
+        </p>
+
+        <div className="mt-3 flex items-center justify-center gap-2">
+          <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-500" />
+
+          <span className="text-sm font-bold uppercase tracking-[0.2em] text-red-400">
+            {match.status ===
+            "PAUSED"
+              ? "Half Time"
+              : "Live"}
+          </span>
+
+          {match.minute !==
+          undefined ? (
+            <span className="text-sm font-semibold text-white/60">
+              {match.minute}
+              &apos;
             </span>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="mt-8 grid grid-cols-[1fr_auto_1fr] items-center gap-4 sm:gap-8">
+        <TeamBlock
+          team={match.home}
+        />
+
+        <div className="text-center">
+          <div className="text-3xl font-bold tabular-nums sm:text-5xl">
+            {match.score.home ??
+              0}
+            <span className="mx-2 text-white/30">
+              -
+            </span>
+            {match.score.away ??
+              0}
           </div>
 
-          <TeamBlock team={match.away} />
+          <p className="mt-2 text-xs font-medium uppercase tracking-[0.2em] text-red-400">
+            Live
+          </p>
         </div>
 
-        {match.venue && (
-          <div className="mt-8 text-center">
-            <p className="text-sm text-white/40">{match.venue}</p>
-          </div>
-        )}
+        <TeamBlock
+          team={match.away}
+        />
       </div>
-    </section>
-  );
-}
 
-function LiveHero({ match }: MatchHeroProps) {
-  return (
-    <section className="overflow-hidden rounded-3xl border border-red-500/20 bg-zinc-950">
-      <div className="flex items-center justify-center gap-2 border-b border-white/10 bg-red-500/10 px-6 py-3">
-        <span className="h-2 w-2 rounded-full bg-red-500" />
-
-        <p className="text-sm font-bold uppercase tracking-widest text-red-400">
-          Live {match.minute ? `${match.minute}'` : ""}
+      {match.venue ? (
+        <p className="mt-6 text-center text-sm text-white/40">
+          {match.venue}
         </p>
-      </div>
-
-      <div className="px-6 py-10 sm:px-10">
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 sm:gap-8">
-          <TeamBlock team={match.home} />
-
-          <div className="text-center">
-            <p className="text-4xl font-bold tracking-tight sm:text-5xl">
-              {match.score.home ?? 0}
-              <span className="px-2 text-white/30">–</span>
-              {match.score.away ?? 0}
-            </p>
-          </div>
-
-          <TeamBlock team={match.away} />
-        </div>
-      </div>
+      ) : null}
     </section>
   );
 }
 
-function ResultHero({ match }: MatchHeroProps) {
+function ResultHero({
+  match,
+}: {
+  match: Match;
+}) {
   return (
-    <section className="overflow-hidden rounded-3xl border border-white/10 bg-zinc-950">
-      <div className="border-b border-white/10 bg-white/[0.03] px-6 py-3 text-center">
-        <p className="text-sm font-semibold uppercase tracking-widest text-white/50">
+    <section className="rounded-2xl border border-white/10 bg-zinc-950 p-6 sm:p-8">
+      <div className="text-center">
+        <p className="text-sm font-medium uppercase tracking-[0.2em] text-white/40">
+          {competitionName(
+            match.competition
+          )}
+        </p>
+
+        <p className="mt-2 text-sm font-semibold uppercase tracking-[0.2em] text-white/50">
           Full Time
         </p>
       </div>
 
-      <div className="px-6 py-10 sm:px-10">
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 sm:gap-8">
-          <TeamBlock team={match.home} />
+      <div className="mt-8 grid grid-cols-[1fr_auto_1fr] items-center gap-4 sm:gap-8">
+        <TeamBlock
+          team={match.home}
+        />
 
-          <div className="text-center">
-            <p className="text-4xl font-bold tracking-tight sm:text-5xl">
-              {match.score.home ?? 0}
-              <span className="px-2 text-white/30">–</span>
-              {match.score.away ?? 0}
-            </p>
+        <div className="text-center">
+          <div className="text-3xl font-bold tabular-nums sm:text-5xl">
+            {match.score.home ??
+              0}
+            <span className="mx-2 text-white/30">
+              -
+            </span>
+            {match.score.away ??
+              0}
           </div>
 
-          <TeamBlock team={match.away} />
+          {match.score
+            .halfTime ? (
+            <p className="mt-2 text-xs text-white/40">
+              HT{" "}
+              {
+                match.score
+                  .halfTime.home
+              }
+              -
+              {
+                match.score
+                  .halfTime.away
+              }
+            </p>
+          ) : null}
         </div>
+
+        <TeamBlock
+          team={match.away}
+        />
+      </div>
+
+      <div className="mt-6 text-center">
+        <p className="text-sm text-white/50">
+          {formatKickoff(
+            match.utcKickoff
+          )}
+        </p>
+
+        {match.venue ? (
+          <p className="mt-1 text-sm text-white/40">
+            {match.venue}
+          </p>
+        ) : null}
       </div>
     </section>
   );
 }
 
-function TeamBlock({ team }: { team: Match["home"] }) {
+function TeamBlock({
+  team,
+}: {
+  team: Match["home"];
+}) {
   return (
-    <div className="flex flex-col items-center gap-4 text-center">
-      <div className="relative h-20 w-20 sm:h-24 sm:w-24">
+    <div className="flex min-w-0 flex-col items-center text-center">
+      <div className="relative h-16 w-16 sm:h-20 sm:w-20">
         <Image
           src={team.crestUrl}
           alt={`${team.name} crest`}
           fill
+          sizes="80px"
           className="object-contain"
-          sizes="96px"
         />
       </div>
 
-      <div>
-        <p className="text-lg font-bold sm:text-xl">{team.shortName}</p>
-        <p className="mt-1 text-xs font-medium tracking-widest text-white/40">
-          {team.tla}
-        </p>
-      </div>
+      <p className="mt-3 max-w-36 text-sm font-bold sm:text-base">
+        {team.shortName}
+      </p>
+
+      <p className="mt-1 text-xs text-white/40">
+        {team.tla}
+      </p>
     </div>
   );
 }
 
-function formatKickoff(utcKickoff: string) {
-  return new Intl.DateTimeFormat("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(new Date(utcKickoff));
+function formatKickoff(
+  utcKickoff: string
+): string {
+  return new Intl.DateTimeFormat(
+    "en-US",
+    {
+      dateStyle: "full",
+      timeStyle: "short",
+    }
+  ).format(
+    new Date(
+      utcKickoff
+    )
+  );
+}
+
+function competitionName(
+  competition:
+    Match["competition"]
+): string {
+  switch (competition) {
+    case "PL":
+      return "Premier League";
+
+    case "FAC":
+      return "FA Cup";
+
+    case "CL":
+      return "Champions League";
+
+    case "EL":
+      return "Europa League";
+
+    case "EFL":
+      return "EFL Cup";
+  }
 }
