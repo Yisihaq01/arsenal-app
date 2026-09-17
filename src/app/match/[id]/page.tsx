@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-import { MatchHero } from "@/components/match/match-hero";
+import { LiveMatchHero } from "@/components/match/live-match-hero";
 import { getMatchById } from "@/lib/api/football-data";
 import {
   getSportsDbMatchDetails,
@@ -93,7 +93,10 @@ export default async function MatchPage({
         </h1>
       </div>
 
-      <MatchHero match={match} />
+      <LiveMatchHero
+        initialMatch={match}
+        pollingEnabled={useLiveCache}
+      />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="rounded-2xl border border-white/10 bg-zinc-950 p-6">
@@ -163,16 +166,12 @@ export default async function MatchPage({
           <div className="mt-6 space-y-4 text-sm">
             <InfoRow
               label="Home"
-              value={
-                match.home.name
-              }
+              value={match.home.name}
             />
 
             <InfoRow
               label="Away"
-              value={
-                match.away.name
-              }
+              value={match.away.name}
             />
 
             <InfoRow
@@ -501,9 +500,7 @@ function formatKickoff(
       timeStyle: "short",
     }
   ).format(
-    new Date(
-      utcKickoff
-    )
+    new Date(utcKickoff)
   );
 }
 
