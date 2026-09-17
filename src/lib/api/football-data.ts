@@ -325,3 +325,12 @@ import type {
         return "MID";
     }
   }
+  export async function getMatchById(
+    matchId: number
+  ): Promise<Match | null> {
+    const data = await footballFetch<ApiMatch>(
+      `/matches/${matchId}`
+    );
+  
+    return mapMatch(data);
+  }
