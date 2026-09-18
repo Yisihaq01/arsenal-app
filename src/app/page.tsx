@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import NotificationToggle from "@/components/notification-toggle";
 import { MatchHeroSkeleton } from "@/components/match/match-hero-skeleton";
 import { NextMatchSection } from "@/components/match/next-match-section";
 
@@ -15,6 +16,8 @@ export default function HomePage() {
           Match Center
         </h1>
       </div>
+
+      <NotificationToggle />
 
       <Suspense fallback={<MatchHeroSkeleton />}>
         <NextMatchSection />
