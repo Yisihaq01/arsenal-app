@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
+
 import { Geist } from "next/font/google";
 
-import { InstallPrompt } from "@/components/install-prompt";
+import { AppShell } from "@/components/app-shell";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
-import { SiteNav } from "@/components/site-nav";
 
 import "./globals.css";
 
@@ -27,13 +27,9 @@ export default function RootLayout({
       >
         <ServiceWorkerRegister />
 
-        <SiteNav />
-
-        <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+        <AppShell>
           {children}
-        </main>
-
-        <InstallPrompt />
+        </AppShell>
       </body>
     </html>
   );
