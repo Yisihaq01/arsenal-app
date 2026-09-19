@@ -1,6 +1,7 @@
 import Image from "next/image";
 
 import { Countdown } from "@/components/countdown";
+
 import type { Match } from "@/lib/types";
 
 type MatchHeroProps = {
@@ -41,15 +42,11 @@ function UpcomingHero({
     <section className="rounded-2xl border border-white/10 bg-zinc-950 p-6 sm:p-8">
       <div className="text-center">
         <p className="text-sm font-medium uppercase tracking-[0.2em] text-white/40">
-          {competitionName(
-            match.competition
-          )}
+          {competitionName(match.competition)}
         </p>
 
         <p className="mt-2 text-sm text-white/60">
-          {formatKickoff(
-            match.utcKickoff
-          )}
+          {formatKickoff(match.utcKickoff)}
         </p>
       </div>
 
@@ -87,26 +84,21 @@ function LiveHero({
     <section className="rounded-2xl border border-red-500/30 bg-zinc-950 p-6 sm:p-8">
       <div className="text-center">
         <p className="text-sm font-medium uppercase tracking-[0.2em] text-white/40">
-          {competitionName(
-            match.competition
-          )}
+          {competitionName(match.competition)}
         </p>
 
         <div className="mt-3 flex items-center justify-center gap-2">
           <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-500" />
 
           <span className="text-sm font-bold uppercase tracking-[0.2em] text-red-400">
-            {match.status ===
-            "PAUSED"
+            {match.status === "PAUSED"
               ? "Half Time"
               : "Live"}
           </span>
 
-          {match.minute !==
-          undefined ? (
+          {match.minute !== undefined ? (
             <span className="text-sm font-semibold text-white/60">
-              {match.minute}
-              &apos;
+              {match.minute}&apos;
             </span>
           ) : null}
         </div>
@@ -127,8 +119,7 @@ function LiveHero({
           </div>
 
           <p className="mt-2 text-xs font-medium uppercase tracking-[0.2em] text-red-400">
-            {match.status ===
-            "PAUSED"
+            {match.status === "PAUSED"
               ? "Half Time"
               : "Live"}
           </p>
@@ -155,9 +146,7 @@ function ResultHero({
     <section className="rounded-2xl border border-white/10 bg-zinc-950 p-6 sm:p-8">
       <div className="text-center">
         <p className="text-sm font-medium uppercase tracking-[0.2em] text-white/40">
-          {competitionName(
-            match.competition
-          )}
+          {competitionName(match.competition)}
         </p>
 
         <p className="mt-2 text-sm font-semibold uppercase tracking-[0.2em] text-white/50">
@@ -182,15 +171,9 @@ function ResultHero({
           {match.score.halfTime ? (
             <p className="mt-2 text-xs text-white/40">
               HT{" "}
-              {
-                match.score
-                  .halfTime.home
-              }
+              {match.score.halfTime.home}
               -
-              {
-                match.score
-                  .halfTime.away
-              }
+              {match.score.halfTime.away}
             </p>
           ) : null}
         </div>
@@ -200,9 +183,7 @@ function ResultHero({
 
       <div className="mt-6 text-center">
         <p className="text-sm text-white/50">
-          {formatKickoff(
-            match.utcKickoff
-          )}
+          {formatKickoff(match.utcKickoff)}
         </p>
 
         {match.venue ? (
@@ -229,9 +210,7 @@ function UnavailableHero({
     <section className="rounded-2xl border border-amber-500/20 bg-zinc-950 p-6 sm:p-8">
       <div className="text-center">
         <p className="text-sm font-medium uppercase tracking-[0.2em] text-white/40">
-          {competitionName(
-            match.competition
-          )}
+          {competitionName(match.competition)}
         </p>
 
         <p className="mt-3 text-sm font-bold uppercase tracking-[0.2em] text-amber-400">
@@ -254,9 +233,7 @@ function UnavailableHero({
       <div className="mt-6 text-center">
         <p className="text-sm text-white/50">
           Original kickoff:{" "}
-          {formatKickoff(
-            match.utcKickoff
-          )}
+          {formatKickoff(match.utcKickoff)}
         </p>
 
         {match.venue ? (
@@ -283,6 +260,7 @@ function TeamBlock({
           fill
           sizes="80px"
           className="object-contain"
+          loading="eager"
         />
       </div>
 

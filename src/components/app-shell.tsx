@@ -29,7 +29,21 @@ export function AppShell({
     <>
       <SiteNav />
 
-      <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      <main
+        className="
+          mx-auto
+          w-full
+          max-w-6xl
+          pt-8
+          pb-[calc(2rem+env(safe-area-inset-bottom))]
+          pl-[calc(1rem+env(safe-area-inset-left))]
+          pr-[calc(1rem+env(safe-area-inset-right))]
+          sm:pl-[calc(1.5rem+env(safe-area-inset-left))]
+          sm:pr-[calc(1.5rem+env(safe-area-inset-right))]
+          lg:pl-[calc(2rem+env(safe-area-inset-left))]
+          lg:pr-[calc(2rem+env(safe-area-inset-right))]
+        "
+      >
         {children}
       </main>
 

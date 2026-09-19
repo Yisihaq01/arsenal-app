@@ -23,13 +23,20 @@ export default async function FixturesPage() {
       {fixtures.length > 0 ? (
         <div className="grid gap-4 md:grid-cols-2">
           {fixtures.map((match) => (
-            <MatchCard key={match.id} match={match} />
+            <MatchCard
+              key={match.id}
+              match={match}
+            />
           ))}
         </div>
       ) : (
         <div className="rounded-2xl border border-white/10 bg-zinc-950 p-8 text-center">
-          <p className="text-white/60">
-            No upcoming Arsenal fixtures were found.
+          <p className="font-medium">
+            No upcoming fixtures are available right now.
+          </p>
+
+          <p className="mt-2 text-sm text-white/40">
+            Check back later for Arsenal&apos;s next scheduled matches.
           </p>
         </div>
       )}

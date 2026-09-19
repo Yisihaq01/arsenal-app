@@ -1,4 +1,7 @@
-import type { Metadata } from "next";
+import type {
+  Metadata,
+  Viewport,
+} from "next";
 
 import { Geist } from "next/font/google";
 
@@ -13,8 +16,15 @@ const geist = Geist({
 
 export const metadata: Metadata = {
   title: "Arsenal",
+
   description:
     "Arsenal fixtures, live scores, results, table, squad, and match updates.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({

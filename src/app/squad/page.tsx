@@ -23,13 +23,20 @@ export default async function SquadPage() {
       {squad.length > 0 ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {squad.map((player) => (
-            <PlayerCard key={player.id} player={player} />
+            <PlayerCard
+              key={player.id}
+              player={player}
+            />
           ))}
         </div>
       ) : (
         <div className="rounded-2xl border border-white/10 bg-zinc-950 p-8 text-center">
-          <p className="text-white/60">
-            No squad data was found.
+          <p className="font-medium">
+            Squad information is currently unavailable.
+          </p>
+
+          <p className="mt-2 text-sm text-white/40">
+            Check back later for the latest Arsenal first-team squad.
           </p>
         </div>
       )}

@@ -23,13 +23,21 @@ export default async function ResultsPage() {
       {results.length > 0 ? (
         <div className="grid gap-4 md:grid-cols-2">
           {results.map((match) => (
-            <MatchCard key={match.id} match={match} />
+            <MatchCard
+              key={match.id}
+              match={match}
+            />
           ))}
         </div>
       ) : (
         <div className="rounded-2xl border border-white/10 bg-zinc-950 p-8 text-center">
-          <p className="text-white/60">
-            No recent Arsenal results were found.
+          <p className="font-medium">
+            No recent results are available right now.
+          </p>
+
+          <p className="mt-2 text-sm text-white/40">
+            Completed Arsenal matches will appear here when results are
+            available.
           </p>
         </div>
       )}
