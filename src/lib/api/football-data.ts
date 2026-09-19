@@ -428,12 +428,9 @@ export async function getTable(): Promise<
                 | "W"
                 | "D"
                 | "L" =>
-                result ===
-                  "W" ||
-                result ===
-                  "D" ||
-                result ===
-                  "L"
+                result === "W" ||
+                result === "D" ||
+                result === "L"
             )
         : [],
     })
@@ -466,9 +463,6 @@ export async function getSquad(): Promise<
       shirtNumber:
         player.shirtNumber ??
         undefined,
-
-      status:
-        "AVAILABLE",
     })
   );
 }
